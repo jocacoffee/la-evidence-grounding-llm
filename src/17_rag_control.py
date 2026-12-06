@@ -61,6 +61,19 @@ for model, (base, ctrl) in SETS.items():
             p = np.nan if len(j) < 5 or (j.a - j.b).abs().sum() == 0 else wilcoxon(j.a, j.b, zero_method="zsplit").pvalue
             tests.append({"llm": model, "contrast": label, "a": a, "b": b, "metric": m, "n_pairs": len(j),
                           "mean_a": j.a.mean(), "mean_b": j.b.mean(), "diff_a_minus_b": (j.a - j.b).mean(), "p_wilcoxon": p})
+# Within-session ranking control (camera-ready): C3 vs C7 generated in the same session for all three LLMs.
+for model, cs in [("qwen3.5-9b", None), ("gemma-4-e4b", "control2_gemma"), ("qwen3-14b", "control2_qwen14b")]:
+    if cs is None:
+        continue  # Qwen3.5: C7 from control_qwen35 vs C3 from main, already above
+    d = pd.read_csv(R / f"eval_per_output_{cs}.csv")
+    for m in M[:4]:
+        x = d[d.condition == "C3_rag"].set_index("enrolment_id")[m]
+        y = d[d.condition == "C7_random5"].set_index("enrolment_id")[m]
+        j = pd.concat([x, y], axis=1, keys=["a", "b"]).dropna()
+        p = np.nan if (j.a - j.b).abs().sum() == 0 else wilcoxon(j.a, j.b, zero_method="zsplit").pvalue
+        tests.append({"llm": model, "contrast": "ranking (salient vs random 5), same session", "a": "C3_rag",
+                      "b": "C7_random5", "metric": m, "n_pairs": len(j), "mean_a": j.a.mean(), "mean_b": j.b.mean(),
+                      "diff_a_minus_b": (j.a - j.b).mean(), "p_wilcoxon": p})
 S, T = pd.DataFrame(summ), pd.DataFrame(tests)
 for (llm, m), g in T.groupby(["llm", "metric"]):  # Holm within LLM x metric
     g = g[g.p_wilcoxon.notna()].sort_values("p_wilcoxon")

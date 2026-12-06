@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INK, SUB, EDGE = "#1f1f1e", "#3b3a36", "#4a4944"
 FILL = {"data": "#eef0f2", "la": "#e3effa", "ev": "#fdf0dd", "llm": "#e4f5e7", "eval": "#f3e8f7"}
 
-fig = plt.figure(figsize=(7.0, 3.78))  # height matched to the drawn content (y 4.8-59.5)
+fig = plt.figure(figsize=(7.0, 2.42))  # height matched to the drawn content (y 24.5-59.5); conditions are in a table
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, 100)
-ax.set_ylim(4.8, 59.5)
+ax.set_ylim(24.5, 59.5)
 ax.axis("off")
 
 BW, BH = 17.6, 13.0          # box size (axis units)
@@ -60,25 +60,8 @@ for x, (t, l, k) in zip(xs2, row2):
 arrow(XS[4] + BW / 2, Y1 - 0.4, XS[4] + BW / 2, Y2 + BH + 0.4)       # evidence store -> retrieval
 for a, b in zip(xs2[:-1], xs2[1:]):
     arrow(a - 0.4, Y2 + BH / 2, b + BW + 0.4, Y2 + BH / 2)
-ax.text(XS[0] + BW / 2, Y2 + BH / 2, "the context given\nto the LLM varies\nby condition\n(C1–C7, below)",
+ax.text(XS[0] + BW / 2, Y2 + BH / 2, "the context given\nto the LLM varies\nby condition\n(C1–C7)",
         ha="center", va="center", fontsize=7.4, color=SUB, style="italic")
-
-# conditions panel
-ax.text(0.8, 21.5, "Evidence conditions (only the LLM's context differs)", fontsize=8.4, weight="bold",
-        color=INK, va="top")
-conds = [("C1", "identifiers only (no evidence)"),
-         ("C2", "full record: 27 features as JSON"),
-         ("C3", "top-5 retrieved E items (RAG)"),
-         ("C4", "C3 + M1 risk + X1–X3 SHAP"),
-         ("C5", "C3 + M1 risk (ablation, no SHAP)"),
-         ("C6", "all 27 E items with IDs (control)"),
-         ("C7", "5 random E items (control)")]
-col_x = [0.8, 51.0]
-for i, (c, txt) in enumerate(conds):
-    col, row = (0, i) if i < 4 else (1, i - 4)
-    y = 17.0 - row * 3.5
-    ax.text(col_x[col], y, c, fontsize=8.0, weight="bold", color=INK, va="center")
-    ax.text(col_x[col] + 4.6, y, txt, fontsize=8.0, color=SUB, va="center")
 
 for ext in ["pdf", "png"]:
     fig.savefig(ROOT / "figures" / f"fig1_architecture.{ext}", dpi=300, bbox_inches="tight", pad_inches=0.04)

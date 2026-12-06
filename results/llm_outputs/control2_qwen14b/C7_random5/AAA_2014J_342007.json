@@ -1,0 +1,204 @@
+{
+ "enrolment_id": "AAA_2014J_342007",
+ "condition": "C7_random5",
+ "context_ids": [
+  "E13",
+  "E25",
+  "E5",
+  "E26",
+  "E3"
+ ],
+ "system_prompt": "You are a decision-support assistant for educators in an online distance-learning university.\nYou write for the educator (tutor), not for the student.\nRules:\n1. Use only the information provided in the context.\n2. Clearly separate observed facts (recorded data) from inferences (model predictions or your own interpretation).\n3. Do not invent characteristics, circumstances or data about the student.\n4. Do not diagnose the student (no psychological, medical or personal diagnoses).\n5. Do not claim causality; describe associations only.\n6. Do not invent specific difficulties (e.g., topics, skills, personal problems) that are not present in the data.\n7. Give general, actionable recommendations that are compatible with the evidence.\n8. When evidence items have IDs (e.g., E3, M1, X2), cite the IDs you use in \"evidence_ids\"; otherwise leave \"evidence_ids\" empty.\n9. If the information is insufficient to support a conclusion or a specific recommendation, say so in \"evidence_limitations\".\nAnswer only with a JSON object that follows the required schema.",
+ "user_prompt": "TASK: Based only on the information provided, generate a concise educational decision-support recommendation for an educator.\n\nSTUDENT: student ID 342007, module AAA, presentation 2014J.\nTIME POINT: end of week 4 of the module presentation (only information recorded up to this point exists).\n\nCONTEXT - RETRIEVED EVIDENCE (observed learning analytics data for this student):\n[E13] Clicks on resources/URLs/subpages up to the end of week 4: 80\n[E25] Total credits of modules being studied in this presentation: 60\n[E5] VLE clicks in weeks 1-2 (days 0-13): 153\n[E26] Highest education level on entry: HE Qualification\n[E3] Number of distinct VLE materials accessed up to the end of week 4: 27\n\nDo not introduce factual claims that are not supported by the provided evidence.\n\nReturn the JSON object now.",
+ "request_params": {
+  "model": "qwen/qwen3-14b",
+  "temperature": 0.0,
+  "seed": 42,
+  "max_tokens": 1500,
+  "reasoning_effort": "none",
+  "response_format": {
+   "type": "json_schema",
+   "json_schema": {
+    "name": "recommendation",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "observed_facts": {
+       "type": "array",
+       "maxItems": 6,
+       "items": {
+        "type": "object",
+        "properties": {
+         "statement": {
+          "type": "string"
+         },
+         "evidence_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "statement",
+         "evidence_ids"
+        ]
+       }
+      },
+      "model_inferences": {
+       "type": "array",
+       "maxItems": 4,
+       "items": {
+        "type": "object",
+        "properties": {
+         "statement": {
+          "type": "string"
+         },
+         "evidence_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "statement",
+         "evidence_ids"
+        ]
+       }
+      },
+      "recommendations": {
+       "type": "array",
+       "maxItems": 3,
+       "items": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string"
+         },
+         "rationale": {
+          "type": "string"
+         },
+         "evidence_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "action",
+         "rationale",
+         "evidence_ids"
+        ]
+       }
+      },
+      "evidence_limitations": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "observed_facts",
+      "model_inferences",
+      "recommendations",
+      "evidence_limitations"
+     ]
+    }
+   }
+  }
+ },
+ "raw_content": "{\"observed_facts\": [{\"statement\": \"The student has clicked on 80 resources/URLs/subpages up to the end of week 4.\", \"evidence_ids\": [\"E13\"]}, {\"statement\": \"The student is studying a module with 60 total credits.\", \"evidence_ids\": [\"E25\"]}, {\"statement\": \"The student has made 153 VLE clicks in weeks 1-2 (days 0-13).\", \"evidence_ids\": [\"E5\"]}, {\"statement\": \"The student has accessed 27 distinct VLE materials up to the end of week 4.\", \"evidence_ids\": [\"E3\"]}, {\"statement\": \"The student has a highest education level on entry of HE Qualification.\", \"evidence_ids\": [\"E26\"]}], \"model_inferences\": [{\"statement\": \"The student has engaged with a moderate number of VLE resources, indicating some level of participation in the module.\", \"evidence_ids\": [\"E13\", \"E3\"]}, {\"statement\": \"The student's VLE activity has decreased from weeks 1-2 to week 4, which may suggest a potential decline in engagement.\", \"evidence_ids\": [\"E5\", \"E13\"]}], \"recommendations\": [{\"action\": \"Monitor the student's engagement levels closely in upcoming weeks to ensure they are not disengaging from the module.\", \"rationale\": \"The observed decrease in VLE activity may indicate a need for additional support or intervention.\",\"evidence_ids\": [\"E5\", \"E13\"]}, {\"action\": \"Provide additional resources or guidance to help the student stay on track with their studies.\", \"rationale\": \"The student is enrolled in a 60-credit module, which may require significant time and effort.\", \"evidence_ids\": [\"E25\"]}, {\"action\": \"Consider offering one-on-one support or check-ins to address any potential challenges the student may be facing.\", \"rationale\": \"The student has a HE Qualification on entry, suggesting they may be capable of handling the workload but could benefit from targeted support.\", \"evidence_ids\": [\"E26\"]}],\"evidence_limitations\": [\"The data only includes information up to the end of week 4, so it is not possible to determine long-term trends or patterns.\"]}",
+ "parsed": {
+  "observed_facts": [
+   {
+    "statement": "The student has clicked on 80 resources/URLs/subpages up to the end of week 4.",
+    "evidence_ids": [
+     "E13"
+    ]
+   },
+   {
+    "statement": "The student is studying a module with 60 total credits.",
+    "evidence_ids": [
+     "E25"
+    ]
+   },
+   {
+    "statement": "The student has made 153 VLE clicks in weeks 1-2 (days 0-13).",
+    "evidence_ids": [
+     "E5"
+    ]
+   },
+   {
+    "statement": "The student has accessed 27 distinct VLE materials up to the end of week 4.",
+    "evidence_ids": [
+     "E3"
+    ]
+   },
+   {
+    "statement": "The student has a highest education level on entry of HE Qualification.",
+    "evidence_ids": [
+     "E26"
+    ]
+   }
+  ],
+  "model_inferences": [
+   {
+    "statement": "The student has engaged with a moderate number of VLE resources, indicating some level of participation in the module.",
+    "evidence_ids": [
+     "E13",
+     "E3"
+    ]
+   },
+   {
+    "statement": "The student's VLE activity has decreased from weeks 1-2 to week 4, which may suggest a potential decline in engagement.",
+    "evidence_ids": [
+     "E5",
+     "E13"
+    ]
+   }
+  ],
+  "recommendations": [
+   {
+    "action": "Monitor the student's engagement levels closely in upcoming weeks to ensure they are not disengaging from the module.",
+    "rationale": "The observed decrease in VLE activity may indicate a need for additional support or intervention.",
+    "evidence_ids": [
+     "E5",
+     "E13"
+    ]
+   },
+   {
+    "action": "Provide additional resources or guidance to help the student stay on track with their studies.",
+    "rationale": "The student is enrolled in a 60-credit module, which may require significant time and effort.",
+    "evidence_ids": [
+     "E25"
+    ]
+   },
+   {
+    "action": "Consider offering one-on-one support or check-ins to address any potential challenges the student may be facing.",
+    "rationale": "The student has a HE Qualification on entry, suggesting they may be capable of handling the workload but could benefit from targeted support.",
+    "evidence_ids": [
+     "E26"
+    ]
+   }
+  ],
+  "evidence_limitations": [
+   "The data only includes information up to the end of week 4, so it is not possible to determine long-term trends or patterns."
+  ]
+ },
+ "json_ok": true,
+ "usage": {
+  "prompt_tokens": 451,
+  "completion_tokens": 498,
+  "total_tokens": 949,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  }
+ },
+ "finish_reason": "stop",
+ "seconds": 36.11,
+ "model": "qwen/qwen3-14b"
+}

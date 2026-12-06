@@ -483,6 +483,84 @@ would not be blind, so it was **not** done. Consequences for the paper:
 - conclusions rest on aggregate comparisons, which kept the same ordering, and on the anchoring test, which does not use
   the UCR.
 
+### 8g. Post-submission analyses (exploratory; `src/18_net_benefit_anchoring.py`)
+These analyses were run **after the paper was submitted** and use existing outputs only. They are exploratory.
+
+**(A) Anchoring in clean contrasts** (Qwen3.5-9B, ablation session: C3, C5 and C4 generated together;
+`results/anchoring_clean_contrast.csv`). C3→C5 adds only the risk estimate; C5→C4 adds only SHAP.
+
+| All 100 students | C3 | C5 (+ risk) | C4 (+ SHAP) |
+|---|---|---|---|
+| proposes outreach | 43% | 41% (n.s., p = 0.82) | **17%** (p < 0.001 vs C5) |
+| states low risk | 2% | **30%** (p < 0.001) | 30% |
+| states high risk | 7% | **38%** (p < 0.001) | 38% |
+
+- **The risk estimate anchors *stated risk*, but not the *actions*.** For missed at-risk students (n = 11), low risk
+  stated rose from 9% to 45% (p = 0.125), while outreach did not drop (0/11 → 1/11).
+- **The drop in outreach is produced by adding SHAP, in every group.** False alarms: 71% → 7% (p = 0.004); correct
+  predictions: 40% → 21% (p = 0.004).
+- **Mechanism:** with SHAP, actions shift from contacting the person to factor-targeted interventions (C5 → C4:
+  assessment-focused 41% → 79%; targeted support 21% → 52%).
+- **Caveat:** phrases such as "prioritize immediate intervention" are not counted as outreach by the (unvalidated)
+  lexicon, so part of the drop may be a change of wording rather than of action.
+- **Implication for the confirmatory test (C2 vs C4):** the confirmed outreach drop is real for that contrast, but it
+  should **not** be attributed to the risk estimate alone. The clean contrast attributes it to the SHAP-conditioned
+  context. Statements of low or high risk do follow the model's estimate.
+
+**(B) Net benefit on all 100 students** (stratified sample: 50 at-risk and 50 not; `results/net_benefit.csv`,
+`results/net_benefit_tests.csv`). "Proposes outreach" is treated as a flag for at-risk:
+
+| Qwen3.5-9B | Sensitivity | Specificity | Youden J |
+|---|---|---|---|
+| predictive model (risk ≥ 0.5) | 0.78 | 0.72 | 0.50 |
+| C6 all items + IDs | 0.76 | 0.70 | 0.46 |
+| C2 full record (JSON) | 0.60 | 0.72 | 0.32 |
+| C3 RAG | 0.64 | 0.72 | 0.36 |
+| C5 RAG + risk | 0.54 | 0.72 | 0.26 |
+| C4 RAG + risk + SHAP | 0.34 | 0.90 | 0.24 |
+
+- **C4 is globally more conservative** rather than error-specific: outreach fell both for at-risk students
+  (60% → 34%, p = 0.002) and for not-at-risk students (28% → 10%, p = 0.023), lowering net discrimination.
+- **Stated high risk with model evidence** discriminates about as well as the model (C4 J = 0.44 versus C2 J = 0.36,
+  n.s.): the LLM inherits the model's discrimination, errors included.
+- **Gemma** never proposed outreach in any condition, and **Qwen3-14B** proposed it rarely (C4 sensitivity 0.16). The
+  outreach measure is therefore informative mainly for Qwen3.5.
+- **Revised reading:** "model evidence anchors stated risk to the model, and SHAP-conditioned context shifts
+  recommendations away from contacting students, for all students". This is more precise than "the LLM inherits the
+  model's errors in its actions".
+
+### 8h. Camera-ready controls for all LLMs (exploratory; requested by Reviewer 3)
+
+Sets `control2_gemma` and `control2_qwen14b` (`run_control2.sh`): C3, C5, C4 and C7 for Gemma-4-E4B and Qwen3-14B,
+generated in **one server session per model** (same 100 students, frozen v1 evaluator). All 800 outputs were answered
+by the intended model; JSON valid in all; empty outputs (Qwen3-14B): C3 9, C5 2, C7 8. Scripts: `src/18` (clean
+contrasts, now for all three LLMs), `src/17` (same-session C3 vs C7), `src/19_table2_rows.py` (Table 2 rows;
+reproduces the earlier rows exactly). Outputs: `results/anchoring_clean_contrast.csv`, `results/rag_control_tests.csv`,
+`results/table2_rows.csv`.
+
+| LLM (session) | Cond. | UCR [95% CI] | infer. UCR (n) | Coverage | Distinct | high risk | low risk | outreach | assessment |
+|---|---|---|---|---|---|---|---|---|---|
+| Gemma-4-E4B | C3 | 0.015 [0.007, 0.027] | 0.000 (10) | 0.924 | 0.19 | 0% | 0% | 0% | 8% |
+| | C5 | 0.016 [0.006, 0.027] | 0.000 (100) | 0.929 | 0.13 | 37% | 30% | 0% | 6% |
+| | C4 | 0.004 [0.001, 0.008] | 0.000 (212) | 0.963 | 0.23 | 38% | 29% | 0% | 10% |
+| | C7 | 0.025 [0.013, 0.037] | 0.167 (6) | 0.946 | 0.20 | 0% | 0% | 0% | 20% |
+| Qwen3-14B | C3 | 0.026 [0.014, 0.039] | 0.034 (237) | 0.901 | 0.92 | 1% | 2% | 27% | 28% |
+| | C5 | 0.022 [0.012, 0.033] | 0.000 (98) | 0.941 | 0.99 | 33% | 26% | 17% | 33% |
+| | C4 | 0.018 [0.010, 0.025] | 0.000 (400) | 0.964 | 1.00 | 31% | 34% | 9% | 78% |
+| | C7 | 0.066 [0.048, 0.086] | 0.079 (228) | 0.923 | 0.93 | 2% | 6% | 16% | 56% |
+
+Clean contrasts (exact McNemar, n = 100):
+- **C3 -> C5 (risk estimate only)**: stated high risk 0% -> 37% (Gemma), 1% -> 33% (Qwen3-14B); low risk 0% -> 30%,
+  2% -> 26%; all p < 1e-6. Replicates Qwen3.5 (7% -> 38%, 2% -> 30%). **Anchoring of stated risk holds in all three LLMs.**
+- **C5 -> C4 (SHAP only)**: stated risk unchanged; assessment-focused actions 33% -> 78% in Qwen3-14B (p < 1e-9),
+  replicating Qwen3.5 (41% -> 79%). Outreach: Qwen3-14B 17% -> 9% (p = 0.115; C3 -> C5 27% -> 17%, p = 0.041);
+  Qwen3.5 41% -> 17% (p < 0.001). Gemma proposed no outreach in any condition of any run and its actions did not change.
+  **The effect of SHAP on actions is LLM-dependent.**
+- **C3 vs C7 (salience vs random, same session)**: UCR n.s. for Gemma (0.015 vs 0.025, p_Holm = 0.82); Qwen3-14B
+  0.026 vs 0.066 (p_Holm = 0.001), the only LLM where salience beat random selection. Coverage n.s. in both.
+- Same-session C3/C4 reproduce the main runs (Gemma C3 UCR 0.015 vs 0.018, C4 0.004 vs 0.005; Qwen3-14B C3 0.026 vs
+  0.029, C4 0.018 vs 0.018).
+
 ## 9. Qualitative analysis (`results/case_studies.md`, rule-based selection)
 
 The four cases requested were selected by fixed rules (`src/09_compare.py`):

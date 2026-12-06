@@ -9,7 +9,7 @@ C5 rag_risk        : ABLATION (added after the main run): predicted risk (M1) + 
 Same system prompt, same task text and output schema in all conditions; the only difference is the
 context block (and the grounding sentence, only added when evidence is provided, as specified).
 Model: local LM Studio server (OpenAI-compatible), temperature 0, fixed seed, thinking disabled.
-Usage: python src/07_generate.py [pilot|main|repro|ablation|gemma|repro_gemma|repro_qwen_reload|qwen14b|anchoring|control_qwen35|control_gemma|control_qwen14b]
+Usage: python src/07_generate.py [pilot|main|repro|ablation|gemma|repro_gemma|repro_qwen_reload|qwen14b|anchoring|control_qwen35|control_gemma|control_qwen14b|control2_gemma|control2_qwen14b]
   ablation : C5 + C3 + C4 in a single server session, same LLM as main (Qwen3.5-9B), same 100 students
   gemma    : C1-C4 with google/gemma-4-e4b (second-LLM robustness), same 100 students
 Outputs: results/llm_outputs/<set>/<condition>/<enrolment_id>.json and results/llm_outputs_<set>.jsonl
@@ -50,6 +50,14 @@ if SET == "control_gemma":
     LLM = {**LLM, "model": "google/gemma-4-e4b"}
 if SET == "control_qwen14b":
     CONDITIONS = ["C6_full_evidence"]
+    LLM = {**LLM, "model": "qwen/qwen3-14b"}
+# Camera-ready (reviewer 3): ablation + random control for the other two LLMs, all four conditions of a
+# student generated in ONE server session (as for Qwen3.5's ablation)
+if SET == "control2_gemma":
+    CONDITIONS = ["C5_rag_risk", "C3_rag", "C4_shap_rag", "C7_random5"]
+    LLM = {**LLM, "model": "google/gemma-4-e4b"}
+if SET == "control2_qwen14b":
+    CONDITIONS = ["C5_rag_risk", "C3_rag", "C4_shap_rag", "C7_random5"]
     LLM = {**LLM, "model": "qwen/qwen3-14b"}
 if SET == "repro_qwen_reload":  # after reloading Qwen: check that it reproduces the main-run outputs
     CONDITIONS = ["C3_rag", "C4_shap_rag"]
